@@ -34,6 +34,16 @@ export function listProducts(query: ProductQuery = {}): Promise<Paginated<Produc
   return apiFetch<Paginated<Product>>(`/products/${qs ? `?${qs}` : ""}`);
 }
 
+/** Walk all pages. Fine for an MVP catalogue; a large catalogue would use search-as-you-type. */
+export async function listAllActiveProducts(): Promise<Product[]> {
+  const all: Product[] = [];
+  for (let page = 1; ; page++) {
+    const res = await listProducts({ page, ordering: "name", activeOnly: true });
+    all.push(...res.results);
+    if (!res.next) return all;
+  }
+}
+
 export function createProduct(data: ProductInput): Promise<Product> {
   return apiFetch<Product>("/products/", { method: "POST", body: JSON.stringify(data) });
 }

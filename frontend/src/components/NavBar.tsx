@@ -30,8 +30,8 @@ export function NavBar() {
             key={link.href}
             href={link.href}
             className={
-              pathname === link.href
-                ? "text-sm font-medium text-gray-900"
+              (link.href === "/" ? pathname === "/" : pathname.startsWith(link.href))
+                ?"text-sm font-medium text-gray-900"
                 : "text-sm text-gray-500 hover:text-gray-900"
             }
           >
