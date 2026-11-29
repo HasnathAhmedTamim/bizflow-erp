@@ -4,8 +4,10 @@ from django.core.validators import MinValueValidator
 from django.db import models
 from django.db.models import Q
 
+from apps.core.models import TimeStampedModel
 
-class Product(models.Model):
+
+class Product(TimeStampedModel):
     sku = models.CharField(
         "SKU",
         max_length=50,
@@ -21,8 +23,6 @@ class Product(models.Model):
     )
     stock_quantity = models.PositiveIntegerField(default=0)
     is_active = models.BooleanField(default=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ["name"]

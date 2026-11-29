@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "corsheaders",
     # Local apps
+    "apps.core",
     "apps.accounts",
     "apps.products",
     "apps.orders",
