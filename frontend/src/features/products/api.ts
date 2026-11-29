@@ -1,11 +1,12 @@
-import { apiFetch, type Paginated } from "@/lib/api";
+import { api, withQuery, type Paginated } from "@/lib/api-client";
 
+/** Mirrors backend `ProductSerializer`. Decimals arrive as strings (no float rounding). */
 export type Product = {
   id: number;
   sku: string;
   name: string;
   description: string;
-  price: string; // DRF sends Decimal as string -> no float rounding errors
+  price: string;
   stock_quantity: number;
   is_active: boolean;
   created_at: string;
@@ -21,20 +22,22 @@ export type ProductQuery = {
   search?: string;
   page?: number;
   ordering?: string;
+  /** Staff see inactive products too; set this to show active ones only. */
   activeOnly?: boolean;
 };
 
 export function listProducts(query: ProductQuery = {}): Promise<Paginated<Product>> {
-  const params = new URLSearchParams();
-  if (query.search) params.set("search", query.search);
-  if (query.page && query.page > 1) params.set("page", String(query.page));
-  if (query.ordering) params.set("ordering", query.ordering);
-  if (query.activeOnly) params.set("is_active", "true");
-  const qs = params.toString();
-  return apiFetch<Paginated<Product>>(`/products/${qs ? `?${qs}` : ""}`);
+  return api.get(
+    withQuery("/products/", {
+      search: query.search,
+      page: query.page,
+      ordering: query.ordering,
+      is_active: query.activeOnly ? "true" : undefined,
+    }),
+  );
 }
 
-/** Walk all pages. Fine for an MVP catalogue; a large catalogue would use search-as-you-type. */
+/** Walk all pages. Fine for an MVP catalogue; a large one would use search-as-you-type. */
 export async function listAllActiveProducts(): Promise<Product[]> {
   const all: Product[] = [];
   for (let page = 1; ; page++) {
@@ -45,9 +48,9 @@ export async function listAllActiveProducts(): Promise<Product[]> {
 }
 
 export function createProduct(data: ProductInput): Promise<Product> {
-  return apiFetch<Product>("/products/", { method: "POST", body: JSON.stringify(data) });
+  return api.post("/products/", data);
 }
 
 export function updateProduct(id: number, data: Partial<ProductInput>): Promise<Product> {
-  return apiFetch<Product>(`/products/${id}/`, { method: "PATCH", body: JSON.stringify(data) });
+  return api.patch(`/products/${id}/`, data);
 }

@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
-import { useAuth } from "@/lib/auth";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { useAuth } from "@/features/auth/AuthProvider";
 
 const LINKS = [
   { href: "/", label: "Dashboard" },
@@ -11,7 +13,11 @@ const LINKS = [
   { href: "/orders", label: "Orders" },
 ] as const;
 
-export function NavBar() {
+function isActive(pathname: string, href: string) {
+  return href === "/" ? pathname === "/" : pathname.startsWith(href);
+}
+
+export function AppHeader() {
   const { user, logout } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
@@ -29,9 +35,10 @@ export function NavBar() {
           <Link
             key={link.href}
             href={link.href}
+            aria-current={isActive(pathname, link.href) ? "page" : undefined}
             className={
-              (link.href === "/" ? pathname === "/" : pathname.startsWith(link.href))
-                ?"text-sm font-medium text-gray-900"
+              isActive(pathname, link.href)
+                ? "text-sm font-medium text-gray-900"
                 : "text-sm text-gray-500 hover:text-gray-900"
             }
           >
@@ -40,14 +47,10 @@ export function NavBar() {
         ))}
         <div className="ml-auto flex items-center gap-3 text-sm">
           <span>{user?.username}</span>
-          {user?.is_staff && (
-            <span className="rounded bg-indigo-100 px-2 py-0.5 text-xs text-indigo-700">
-              staff
-            </span>
-          )}
-          <button onClick={handleLogout} className="rounded border px-3 py-1 hover:bg-gray-100">
+          {user?.is_staff && <Badge tone="indigo">staff</Badge>}
+          <Button variant="secondary" size="sm" onClick={handleLogout}>
             Logout
-          </button>
+          </Button>
         </div>
       </nav>
     </header>

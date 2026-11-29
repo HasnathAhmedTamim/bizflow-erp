@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 
-import { AuthProvider } from "@/lib/auth";
+import { AuthProvider } from "@/features/auth/AuthProvider";
 
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "BizFlow ERP",
+  title: { default: "BizFlow ERP", template: "%s · BizFlow ERP" },
   description: "Inventory and order management",
 };
 

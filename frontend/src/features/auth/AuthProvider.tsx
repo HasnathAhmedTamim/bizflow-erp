@@ -3,13 +3,12 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 import {
-  clearTokens,
-  getAccessToken,
-  getMe,
-  getRefreshToken,
+  getCurrentUser,
+  hasStoredSession,
   login as apiLogin,
+  logout as apiLogout,
   type User,
-} from "@/lib/api";
+} from "@/features/auth/api";
 
 type AuthContextValue = {
   user: User | null;
@@ -24,17 +23,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // On first load: restore the session from stored tokens
+  // On first load: restore the session from stored tokens (refreshing them if needed)
   useEffect(() => {
     let cancelled = false;
 
     async function restoreSession() {
       let me: User | null = null;
-      if (getAccessToken() || getRefreshToken()) {
+      if (hasStoredSession()) {
         try {
-          me = await getMe(); // apiFetch refreshes the access token if needed
+          me = await getCurrentUser();
         } catch {
-          clearTokens();
+          apiLogout();
         }
       }
       if (!cancelled) {
@@ -54,7 +53,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   function logout() {
-    clearTokens();
+    apiLogout();
     setUser(null);
   }
 

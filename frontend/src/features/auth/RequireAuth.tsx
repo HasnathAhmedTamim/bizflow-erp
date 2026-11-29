@@ -3,9 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 
-import { useAuth } from "@/lib/auth";
+import { useAuth } from "@/features/auth/AuthProvider";
 
-/** Client-side guard. UX only: the API itself enforces auth (401). */
+/** Client-side guard for UX only: the API itself enforces auth (401/403). */
 export function RequireAuth({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
   const router = useRouter();
