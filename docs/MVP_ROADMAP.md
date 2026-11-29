@@ -1,4 +1,4 @@
-# BizFlow ERP — Interview MVP Roadmap
+# BizFlow ERP — MVP Roadmap
 
 > Status: **Active.** A 6–8 hour scoped version of BizFlow ERP. The long-term plan lives in [ROADMAP_FULL.md](ROADMAP_FULL.md).
 
@@ -8,7 +8,7 @@
 
 ## 1. What changed from the full plan, and why
 
-| Area | Full plan | Interview MVP | Interview talking point |
+| Area | Full plan | MVP | Rationale |
 |---|---|---|---|
 | Where code runs | Django + Celery in Docker | Postgres, Redis, Mailpit in Docker; Django + Celery worker local (venv) | "Infrastructure is containerized; app processes run locally for fast debugging." |
 | Celery on Windows | Linux container | Worker with `--pool=solo` | "Celery's prefork pool isn't supported on Windows, so dev uses solo; production runs in Linux containers." |
@@ -16,7 +16,7 @@
 | Authorization | ADMIN/STAFF/PARTNER + tenants | Staff write products; authenticated users read; users see only their own orders | Basic ownership filtering; multi-tenancy is the next phase. |
 | Frontend auth | Next.js BFF + httpOnly cookies | Tokens in `localStorage`, plain `fetch` | "localStorage is XSS-exposed; production moves to httpOnly cookies via a BFF (planned)." |
 | Frontend libraries | shadcn, RHF, Zod, TanStack Query | Tailwind + plain fetch | Saves ~1.5 h; returns in the full plan. |
-| Git | main / develop / many feature branches | main + `feature/interview-mvp`, one commit per approved step, PR to main at the end | Still a real PR workflow. |
+| Git | main / develop / many feature branches | main + `feature/mvp`, one commit per approved step, PR to main at the end | Still a real PR workflow. |
 
 ---
 
@@ -110,7 +110,7 @@ bizflow-erp/
 
 | # | Step | Time | Learn | Done when | Commit |
 |---|---|---|---|---|---|
-| 0 | Prerequisites, repo, `.gitignore`, save roadmaps, GitHub remote, feature branch | 20 m | git init/remote/switch | Repo on GitHub, on `feature/interview-mvp` | `chore: initialize repository and save full roadmap` |
+| 0 | Prerequisites, repo, `.gitignore`, save roadmaps, GitHub remote, feature branch | 20 m | git init/remote/switch | Repo on GitHub, on `feature/mvp` | `chore: initialize repository and save full roadmap` |
 | 1 | Docker Compose: Postgres, Redis, Mailpit | 25 m | Containers, volumes, healthchecks | All healthy; Mailpit UI :8025 | `chore(docker): add postgres, redis and mailpit` |
 | 2 | Django project + venv + env settings + custom User + migrate + admin | 50 m | Project vs app, env config, custom user | Admin login on Postgres | `feat(backend): scaffold django project with custom user` |
 | 3 | Product model + constraints + admin | 25 m | Models, migrations, CheckConstraint | Negative price rejected by DB | `feat(products): add product model` |
@@ -122,7 +122,7 @@ bizflow-erp/
 | 9 | Next.js scaffold + `lib/api.ts` + login | 50 m | App Router, fetch + Bearer | Login → /products | `feat(frontend): scaffold next.js app with login` |
 | 10 | Products page (list + create for staff) | 40 m | State, forms, errors | Products from Django | `feat(frontend): add products page` |
 | 11 | Orders page (create + list) | 45 m | Controlled forms, POST JSON | UI order → Mailpit email | `feat(frontend): add orders page` |
-| 12 | README, PR to `main`, merge, interview rehearsal | 30 m | PR workflow | PR merged, 2-minute demo | `docs: add readme with setup and architecture` |
+| 12 | README, PR to `main`, merge, demo walkthrough | 30 m | PR workflow | PR merged, 2-minute demo | `docs: add readme with setup and architecture` |
 
 ### Cut order if behind
 1. Swagger (Step 4 optional) → 2. Product create form in UI (use admin) → 3. Fewer tests (keep order-total + task-idempotency) → **never cut** Steps 6 and 7.
