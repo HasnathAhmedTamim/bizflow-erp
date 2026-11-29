@@ -1,4 +1,7 @@
 from rest_framework import viewsets
+from rest_framework.permissions import IsAuthenticated
+
+from apps.accounts.permissions import IsStaffOrReadOnly
 
 from .models import Product
 from .serializers import ProductSerializer
@@ -17,6 +20,7 @@ class ProductViewSet(viewsets.ModelViewSet):
     """
 
     serializer_class = ProductSerializer
+    permission_classes = [IsAuthenticated, IsStaffOrReadOnly]
     search_fields = ["sku", "name", "description"]
     ordering_fields = ["name", "price", "stock_quantity", "created_at"]
     ordering = ["name"]
