@@ -129,3 +129,16 @@ export async function login(username: string, password: string): Promise<User> {
 export function getMe(): Promise<User> {
   return apiFetch<User>("/auth/me/");
 }
+
+// ---------- Form helper: DRF field errors -> { field: "message" } ----------
+export function fieldErrors(err: unknown): Record<string, string> {
+  if (!(err instanceof ApiError)) return { form: "Cannot reach the server." };
+  if (!err.data || typeof err.data !== "object") return { form: err.message };
+
+  const result: Record<string, string> = {};
+  for (const [field, value] of Object.entries(err.data)) {
+    const key = field === "detail" || field === "non_field_errors" ? "form" : field;
+    result[key] = Array.isArray(value) ? value.join(" ") : String(value);
+  }
+  return result;
+}
