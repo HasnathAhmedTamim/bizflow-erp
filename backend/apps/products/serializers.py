@@ -20,5 +20,15 @@ class ProductSerializer(serializers.ModelSerializer):
         read_only_fields = ["id", "created_at", "updated_at"]
 
     def validate_sku(self, value: str) -> str:
-        """Normalize SKUs so 'lap-001 ' and 'LAP-001' are treated the same."""
-        return value.strip().upper()
+        """Normalize SKUs and enforce case-insensitive uniqueness.
+
+        DRF's UniqueValidator runs BEFORE this method, on the raw value, so
+        'lap-001' passed it and then crashed on the DB unique constraint (500).
+        """
+        value = value.strip().upper()
+        duplicates = Product.objects.filter(sku=value)
+        if self.instance is not None:
+            duplicates = duplicates.exclude(pk=self.instance.pk)
+        if duplicates.exists():
+            raise serializers.ValidationError("A product with this SKU already exists.")
+        return value
