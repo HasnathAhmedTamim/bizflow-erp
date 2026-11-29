@@ -15,7 +15,7 @@ class ProductViewSet(viewsets.ModelViewSet):
     Query params:
       ?search=mouse            -> sku / name / description
       ?ordering=-price         -> name, price, stock_quantity, created_at
-      ?is_active=true|false    -> filter by status
+      ?is_active=true|false    -> filter by status (staff only; others see active only)
       ?page=2                  -> pagination
     """
 
@@ -27,6 +27,9 @@ class ProductViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         queryset = Product.objects.all()
+        if not self.request.user.is_staff:
+            # Customers never see (or fetch by id) inactive products
+            return queryset.filter(is_active=True)
         is_active = self.request.query_params.get("is_active")
         if is_active is not None:
             queryset = queryset.filter(is_active=is_active.lower() == "true")

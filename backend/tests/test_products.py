@@ -18,6 +18,17 @@ def test_customer_can_list_products(auth_client, laptop, mouse):
     assert res.data["results"][0]["price"] == "899.99"  # Decimal -> string
 
 
+def test_customer_sees_only_active_products(auth_client, staff_client, laptop, mouse):
+    mouse.is_active = False
+    mouse.save()
+
+    res = auth_client.get(reverse("product-list"))
+    assert [p["sku"] for p in res.data["results"]] == ["LAP-001"]
+    detail = auth_client.get(reverse("product-detail", args=[mouse.pk]))
+    assert detail.status_code == 404
+    assert staff_client.get(reverse("product-list")).data["count"] == 2
+
+
 def test_customer_cannot_create_product(auth_client):
     res = auth_client.post(reverse("product-list"), NEW_PRODUCT, format="json")
     assert res.status_code == 403
