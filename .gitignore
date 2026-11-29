@@ -1,0 +1,40 @@
+# ===== Secrets & environment =====
+.env
+.env.*
+!.env.example
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ===== Django =====
+*.sqlite3
+db.sqlite3
+/backend/media/
+/backend/staticfiles/
+
+# ===== Celery =====
+celerybeat-schedule*
+celerybeat.pid
+
+# ===== Node / Next.js =====
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+npm-debug.log*
+
+# ===== Editors & OS =====
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
