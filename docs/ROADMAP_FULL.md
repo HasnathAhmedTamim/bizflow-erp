@@ -1,6 +1,6 @@
 # BizFlow ERP — Full Project Roadmap
 
-> Status: **Deferred until after the Interview MVP.** Long-term roadmap. See [MVP_ROADMAP.md](MVP_ROADMAP.md) for the current scope.
+> Status: **Deferred until after the MVP.** Long-term roadmap. See [MVP_ROADMAP.md](MVP_ROADMAP.md) for the current scope.
 
 ---
 
