@@ -7,6 +7,7 @@ from django.db.models import F
 from apps.products.models import Product
 
 from .models import Order, OrderItem
+from .tasks import send_order_confirmation_email
 
 
 class OrderError(Exception):
@@ -79,4 +80,10 @@ def create_order(*, user, items: list[dict]) -> Order:
 
     order.total = total
     order.save(update_fields=["total", "updated_at"])
+
+    # Queue the email ONLY after the transaction commits.
+    # robust=True: if Redis is down, log the error instead of failing the request.
+    transaction.on_commit(
+        lambda: send_order_confirmation_email.delay(order.pk), robust=True
+    )
     return order
